@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en" class="h-full">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Retrieval That Doesn&#39;t Lie: Structuring Context for Trustworthy LLMs — Software Developer / AI Engineer</title>
+  <meta name="description" content="A pragmatic framework to design RAG pipelines that fail loudly, not silently." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #0f141b;
+      --grid: rgba(255, 255, 255, 0.05);
+      --fg: #e6e9ef;
+      --muted: #8b9bb4;
+      --accent: #64ffda;
+      --accent-2: #07a9ff;
+      --border: #1b2430;
+    }
+
+    .font-display {
+      font-family: "Space Grotesk", ui-sans-serif, system-ui;
+    }
+
+    .font-body {
+      font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui;
+    }
+
+    .font-tech {
+      font-family:
+        "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+        Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    @keyframes scanX {
+      0% {
+        transform: translateX(-40%);
+        opacity: 0;
+      }
+
+      10% {
+        opacity: 1;
+      }
+
+      60% {
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateX(130%);
+        opacity: 0;
+      }
+    }
+
+    @keyframes floatCyan {
+      0% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-4px);
+      }
+
+      100% {
+        transform: translateY(0);
+      }
+    }
+
+    .reveal {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Prose styling for Markdown content */
+    .prose {
+      color: var(--fg);
+    }
+
+    .prose h1,
+    .prose h2,
+    .prose h3,
+    .prose h4 {
+      font-family: "Space Grotesk", ui-sans-serif, system-ui;
+      color: var(--fg);
+      margin-top: 2em;
+      margin-bottom: 0.5em;
+    }
+
+    .prose h1 {
+      font-size: 2.25rem;
+      font-weight: 700;
+    }
+
+    .prose h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .prose h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .prose p {
+      margin-bottom: 1.25em;
+      line-height: 1.75;
+    }
+
+    .prose a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .prose a:hover {
+      color: var(--accent-2);
+    }
+
+    .prose ul,
+    .prose ol {
+      margin-bottom: 1.25em;
+      padding-left: 1.5em;
+    }
+
+    .prose li {
+      margin-bottom: 0.5em;
+    }
+
+    .prose ul li {
+      list-style-type: disc;
+    }
+
+    .prose ol li {
+      list-style-type: decimal;
+    }
+
+    .prose blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 1em;
+      margin: 1.5em 0;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .prose code {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      background: var(--surface);
+      padding: 0.2em 0.4em;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .prose pre {
+      background: var(--surface);
+      padding: 1em;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1.5em 0;
+    }
+
+    .prose pre code {
+      background: none;
+      padding: 0;
+    }
+
+    .prose img {
+      border-radius: 8px;
+      margin: 1.5em 0;
+    }
+
+    .prose hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2em 0;
+    }
+  </style>
+</head>
+
+<body class="h-full bg-[var(--bg)] text-[var(--fg)] selection:bg-[var(--accent)]/20 selection:text-[var(--fg)]">
+  <!-- Background layers -->
+  <div class="fixed inset-0 -z-10">
+    <!-- Soft radial ambience -->
+    <div class="absolute inset-0 bg-[radial-gradient(1200px_700px_at_120%_-20%,rgba(100,255,218,0.12),transparent)]">
+    </div>
+    <div class="absolute inset-0 bg-[radial-gradient(800px_500px_at_-20%_20%,rgba(7,169,255,0.12),transparent)]"></div>
+    <!-- Subtle grid -->
+    <div
+      class="absolute inset-0 opacity-[0.18] mix-blend-screen bg-[length:36px_36px] bg-[linear-gradient(var(--grid)_1px,transparent_1px),linear-gradient(90deg,var(--grid)_1px,transparent_1px)]">
+    </div>
+    <!-- Tiny noise texture -->
+    <div
+      class="absolute inset-0 opacity-[0.08] pointer-events-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22 viewBox=%220 0 40 40%22><filter id=%22n%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%220.8%22 numOctaves=%222%22 stitchTiles=%22stitch%22/></filter><rect width=%2240%22 height=%2240%22 filter=%22url(%23n)%22 opacity=%220.25%22/></svg>')]">
+    </div>
+  </div>
+
+  <!-- Top nav -->
+  <header class="relative">
+    <div
+      class="mx-auto max-w-[1200px] py-6 md:py-7 md:pb-4 px-4 flex items-center justify-between border-b border-[var(--border)]/70 backdrop-blur-sm bg-[var(--bg)]/30">
+      <a href="/" class="flex items-center gap-3">
+        <div class="leading-tight">
+          <div class="font-display font-semibold tracking-tight text-lg hover:text-[var(--accent)] transition-colors">
+            CHAD BARTELS
+          </div>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+<section class="relative overflow-hidden">
+  <div class="mx-auto max-w-[1200px] px-6 py-14 md:py-20 md:pb-2">
+    <div class="relative">
+      <!-- sweeping scanline -->
+      <div class="pointer-events-none absolute -top-10 left-0 right-0 h-40 md:h-52 overflow-visible">
+        <div
+          class="h-[2px] w-1/3 bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-80 animate-[scanX_3.6s_ease-in-out_1.2s_infinite]">
+        </div>
+      </div>
+    </div>
+</section>
+
+<!-- Post Content -->
+<main class="relative">
+  <div class="mx-auto max-w-[1200px] px-6 pb-24 md:pb-32">
+    <article>
+      <!-- Post Header -->
+      <header class="mb-12">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="font-tech text-[12px] uppercase tracking-[0.2em] text-[var(--accent)]">ai</span>
+          <span class="h-[1px] w-6 bg-[var(--border)]"></span>
+          <span class="font-tech text-[12px] uppercase tracking-[0.2em] text-[var(--muted)]">Jun 1, 2025</span>
+        </div>
+        <h1 class="font-display text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-6">
+          Retrieval That Doesn&#39;t Lie: Structuring Context for Trustworthy LLMs
+        </h1>
+        
+        <div class="relative overflow-hidden rounded-xl mb-8">
+          <img class="w-full max-h-[450px] object-cover"
+            src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&amp;fit=crop&amp;w=1600&amp;q=80"
+            alt="Neon network mesh" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[var(--bg)]/30 via-transparent to-transparent"></div>
+        </div>
+        
+      </header>
+
+      <!-- Post Body -->
+      <div class="prose font-body text-lg">
+        <p>Retrieval-Augmented Generation (RAG) promises grounded, factual responses by feeding relevant documents to language models. But in practice, most RAG systems fail silently—confidently generating answers even when retrieval returns garbage.</p>
+<h2>The Silent Failure Problem</h2>
+<p>When your vector search returns marginally relevant chunks, the LLM doesn't know to be uncertain. It interpolates, hallucinates, and presents fiction as fact. Users can't distinguish between answers backed by evidence and answers backed by nothing.</p>
+<h2>A Framework for Honest Retrieval</h2>
+<p><strong>1. Score Transparency</strong></p>
+<p>Don't hide similarity scores. Pass them to the model and use them in your prompts:</p>
+<pre><code>Context (relevance: 0.73): ...
+Context (relevance: 0.41): ...
+</code></pre>
+<p>When scores are low, instruct the model to acknowledge uncertainty.</p>
+<p><strong>2. Source Attribution</strong></p>
+<p>Every claim should trace back to a specific chunk. Build your prompts to encourage inline citations:</p>
+<blockquote>
+<p>According to [Doc A, Section 3], the maximum throughput is 10,000 requests per second.</p>
+</blockquote>
+<p><strong>3. Confidence Thresholds</strong></p>
+<p>Define minimum relevance scores. If nothing crosses the threshold, say so:</p>
+<blockquote>
+<p>I couldn't find relevant information in the knowledge base to answer this question.</p>
+</blockquote>
+<p>This is infinitely more valuable than a fabricated answer.</p>
+<h2>Implementation Patterns</h2>
+<ul>
+<li><strong>Chunking strategy</strong>: Smaller chunks (200-400 tokens) with semantic overlap</li>
+<li><strong>Hybrid search</strong>: Combine dense embeddings with BM25 for keyword precision</li>
+<li><strong>Reranking</strong>: Use a cross-encoder to reorder top-k results before context stuffing</li>
+</ul>
+<h2>The Trust Dividend</h2>
+<p>When users learn they can trust your system to admit ignorance, they trust its confident answers more. Reliability compounds.</p>
+<p>Build RAG systems that fail loudly. Your users will thank you.</p>
+
+      </div>
+
+      <!-- Back link -->
+      <div class="mt-16 pt-8 border-t border-[var(--border)]">
+        <a href="/" class="font-tech text-[12px] text-[var(--fg)]/80 hover:text-[var(--accent)] transition-colors">
+          ← Back to all posts
+        </a>
+      </div>
+    </article>
+  </div>
+</main>
+
+</body>
+
+</html>

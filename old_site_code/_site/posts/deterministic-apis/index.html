@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en" class="h-full">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deterministic APIs for Probabilistic Models — Software Developer / AI Engineer</title>
+  <meta name="description" content="Contracts, timeouts, and idempotency when outputs aren&#39;t." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #0f141b;
+      --grid: rgba(255, 255, 255, 0.05);
+      --fg: #e6e9ef;
+      --muted: #8b9bb4;
+      --accent: #64ffda;
+      --accent-2: #07a9ff;
+      --border: #1b2430;
+    }
+
+    .font-display {
+      font-family: "Space Grotesk", ui-sans-serif, system-ui;
+    }
+
+    .font-body {
+      font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui;
+    }
+
+    .font-tech {
+      font-family:
+        "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+        Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    @keyframes scanX {
+      0% {
+        transform: translateX(-40%);
+        opacity: 0;
+      }
+
+      10% {
+        opacity: 1;
+      }
+
+      60% {
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateX(130%);
+        opacity: 0;
+      }
+    }
+
+    @keyframes floatCyan {
+      0% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-4px);
+      }
+
+      100% {
+        transform: translateY(0);
+      }
+    }
+
+    .reveal {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Prose styling for Markdown content */
+    .prose {
+      color: var(--fg);
+    }
+
+    .prose h1,
+    .prose h2,
+    .prose h3,
+    .prose h4 {
+      font-family: "Space Grotesk", ui-sans-serif, system-ui;
+      color: var(--fg);
+      margin-top: 2em;
+      margin-bottom: 0.5em;
+    }
+
+    .prose h1 {
+      font-size: 2.25rem;
+      font-weight: 700;
+    }
+
+    .prose h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .prose h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .prose p {
+      margin-bottom: 1.25em;
+      line-height: 1.75;
+    }
+
+    .prose a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .prose a:hover {
+      color: var(--accent-2);
+    }
+
+    .prose ul,
+    .prose ol {
+      margin-bottom: 1.25em;
+      padding-left: 1.5em;
+    }
+
+    .prose li {
+      margin-bottom: 0.5em;
+    }
+
+    .prose ul li {
+      list-style-type: disc;
+    }
+
+    .prose ol li {
+      list-style-type: decimal;
+    }
+
+    .prose blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 1em;
+      margin: 1.5em 0;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .prose code {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      background: var(--surface);
+      padding: 0.2em 0.4em;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .prose pre {
+      background: var(--surface);
+      padding: 1em;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1.5em 0;
+    }
+
+    .prose pre code {
+      background: none;
+      padding: 0;
+    }
+
+    .prose img {
+      border-radius: 8px;
+      margin: 1.5em 0;
+    }
+
+    .prose hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2em 0;
+    }
+  </style>
+</head>
+
+<body class="h-full bg-[var(--bg)] text-[var(--fg)] selection:bg-[var(--accent)]/20 selection:text-[var(--fg)]">
+  <!-- Background layers -->
+  <div class="fixed inset-0 -z-10">
+    <!-- Soft radial ambience -->
+    <div class="absolute inset-0 bg-[radial-gradient(1200px_700px_at_120%_-20%,rgba(100,255,218,0.12),transparent)]">
+    </div>
+    <div class="absolute inset-0 bg-[radial-gradient(800px_500px_at_-20%_20%,rgba(7,169,255,0.12),transparent)]"></div>
+    <!-- Subtle grid -->
+    <div
+      class="absolute inset-0 opacity-[0.18] mix-blend-screen bg-[length:36px_36px] bg-[linear-gradient(var(--grid)_1px,transparent_1px),linear-gradient(90deg,var(--grid)_1px,transparent_1px)]">
+    </div>
+    <!-- Tiny noise texture -->
+    <div
+      class="absolute inset-0 opacity-[0.08] pointer-events-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22 viewBox=%220 0 40 40%22><filter id=%22n%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%220.8%22 numOctaves=%222%22 stitchTiles=%22stitch%22/></filter><rect width=%2240%22 height=%2240%22 filter=%22url(%23n)%22 opacity=%220.25%22/></svg>')]">
+    </div>
+  </div>
+
+  <!-- Top nav -->
+  <header class="relative">
+    <div
+      class="mx-auto max-w-[1200px] py-6 md:py-7 md:pb-4 px-4 flex items-center justify-between border-b border-[var(--border)]/70 backdrop-blur-sm bg-[var(--bg)]/30">
+      <a href="/" class="flex items-center gap-3">
+        <div class="leading-tight">
+          <div class="font-display font-semibold tracking-tight text-lg hover:text-[var(--accent)] transition-colors">
+            CHAD BARTELS
+          </div>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+<section class="relative overflow-hidden">
+  <div class="mx-auto max-w-[1200px] px-6 py-14 md:py-20 md:pb-2">
+    <div class="relative">
+      <!-- sweeping scanline -->
+      <div class="pointer-events-none absolute -top-10 left-0 right-0 h-40 md:h-52 overflow-visible">
+        <div
+          class="h-[2px] w-1/3 bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-80 animate-[scanX_3.6s_ease-in-out_1.2s_infinite]">
+        </div>
+      </div>
+    </div>
+</section>
+
+<!-- Post Content -->
+<main class="relative">
+  <div class="mx-auto max-w-[1200px] px-6 pb-24 md:pb-32">
+    <article>
+      <!-- Post Header -->
+      <header class="mb-12">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="font-tech text-[12px] uppercase tracking-[0.2em] text-[var(--accent)]">systems</span>
+          <span class="h-[1px] w-6 bg-[var(--border)]"></span>
+          <span class="font-tech text-[12px] uppercase tracking-[0.2em] text-[var(--muted)]">Mar 29, 2025</span>
+        </div>
+        <h1 class="font-display text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-6">
+          Deterministic APIs for Probabilistic Models
+        </h1>
+        
+        <div class="relative overflow-hidden rounded-xl mb-8">
+          <img class="w-full max-h-[450px] object-cover"
+            src="https://images.unsplash.com/photo-1517433456452-f9633a875f6f?auto=format&amp;fit=crop&amp;w=1600&amp;q=80"
+            alt="Code on screen" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[var(--bg)]/30 via-transparent to-transparent"></div>
+        </div>
+        
+      </header>
+
+      <!-- Post Body -->
+      <div class="prose font-body text-lg">
+        <p>LLMs are probabilistic. APIs need to be reliable. Here's how to build stable interfaces around inherently unstable systems.</p>
+<h2>The Determinism Gap</h2>
+<p>Traditional APIs have predictable behavior. Same input, same output. Status codes mean consistent things. Timeouts are bounded.</p>
+<p>LLM APIs violate all of this:</p>
+<ul>
+<li>Same prompt → different outputs</li>
+<li>&quot;Success&quot; might return nonsense</li>
+<li>Response times vary wildly (2s to 30s)</li>
+<li>Failures are semantic, not just HTTP errors</li>
+</ul>
+<p>Your job is to bridge this gap.</p>
+<h2>Pattern 1: Semantic Validation</h2>
+<p>HTTP 200 doesn't mean success. Validate outputs before returning them:</p>
+<pre><code class="language-python">async def generate_with_validation(prompt, schema):
+    response = await llm.generate(prompt)
+
+    # Structural validation
+    if not matches_schema(response, schema):
+        raise SemanticError(&quot;Output doesn't match expected schema&quot;)
+
+    # Quality validation
+    if confidence_score(response) &lt; THRESHOLD:
+        raise QualityError(&quot;Output confidence too low&quot;)
+
+    return response
+</code></pre>
+<h2>Pattern 2: Bounded Retries with Diversity</h2>
+<p>Simple retries hit the same failure mode. Vary your approach:</p>
+<pre><code class="language-python">async def resilient_generate(prompt, max_attempts=3):
+    for attempt in range(max_attempts):
+        try:
+            # Vary temperature on retry
+            temp = 0.7 + (attempt * 0.1)
+            response = await generate_with_validation(
+                prompt,
+                temperature=temp
+            )
+            return response
+        except SemanticError:
+            if attempt == max_attempts - 1:
+                raise
+            continue
+</code></pre>
+<h2>Pattern 3: Request Fingerprinting</h2>
+<p>For idempotency, generate deterministic request IDs:</p>
+<pre><code class="language-python">def request_fingerprint(prompt, params):
+    content = f&quot;{prompt}:{json.dumps(params, sort_keys=True)}&quot;
+    return hashlib.sha256(content.encode()).hexdigest()[:16]
+</code></pre>
+<p>Cache responses by fingerprint. Return cached results for duplicate requests within a TTL window.</p>
+<h2>Pattern 4: Timeout Tiers</h2>
+<p>Not all requests are equal. Budget timeouts by importance:</p>
+<table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>Timeout</th>
+<th>Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Critical</td>
+<td>5s</td>
+<td>Inline autocomplete</td>
+</tr>
+<tr>
+<td>Normal</td>
+<td>15s</td>
+<td>Chat responses</td>
+</tr>
+<tr>
+<td>Background</td>
+<td>60s</td>
+<td>Batch processing</td>
+</tr>
+</tbody>
+</table>
+<h2>Pattern 5: Graceful Degradation</h2>
+<p>When LLM fails, have a fallback:</p>
+<pre><code class="language-python">async def search_with_ai(query):
+    try:
+        enhanced_query = await expand_query_with_llm(query)
+        return await search(enhanced_query)
+    except LLMError:
+        # Fall back to raw query
+        return await search(query)
+</code></pre>
+<p>The feature works. It's just less smart.</p>
+<h2>The Contract</h2>
+<p>Document what clients can expect:</p>
+<ul>
+<li>Maximum response time (with percentiles)</li>
+<li>Output format guarantees</li>
+<li>Failure modes and status codes</li>
+<li>Retry recommendations</li>
+</ul>
+<p>LLMs are probabilistic. Your API contract shouldn't be.</p>
+
+      </div>
+
+      <!-- Back link -->
+      <div class="mt-16 pt-8 border-t border-[var(--border)]">
+        <a href="/" class="font-tech text-[12px] text-[var(--fg)]/80 hover:text-[var(--accent)] transition-colors">
+          ← Back to all posts
+        </a>
+      </div>
+    </article>
+  </div>
+</main>
+
+</body>
+
+</html>

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en" class="h-full">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Latency Budgets for Humans: Designing Snappy AI Features — Software Developer / AI Engineer</title>
+  <meta name="description" content="Budget every millisecond and ship AI UX that feels instant." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #0f141b;
+      --grid: rgba(255, 255, 255, 0.05);
+      --fg: #e6e9ef;
+      --muted: #8b9bb4;
+      --accent: #64ffda;
+      --accent-2: #07a9ff;
+      --border: #1b2430;
+    }
+
+    .font-display {
+      font-family: "Space Grotesk", ui-sans-serif, system-ui;
+    }
+
+    .font-body {
+      font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui;
+    }
+
+    .font-tech {
+      font-family:
+        "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+        Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    @keyframes scanX {
+      0% {
+        transform: translateX(-40%);
+        opacity: 0;
+      }
+
+      10% {
+        opacity: 1;
+      }
+
+      60% {
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateX(130%);
+        opacity: 0;
+      }
+    }
+
+    @keyframes floatCyan {
+      0% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-4px);
+      }
+
+      100% {
+        transform: translateY(0);
+      }
+    }
+
+    .reveal {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Prose styling for Markdown content */
+    .prose {
+      color: var(--fg);
+    }
+
+    .prose h1,
+    .prose h2,
+    .prose h3,
+    .prose h4 {
+      font-family: "Space Grotesk", ui-sans-serif, system-ui;
+      color: var(--fg);
+      margin-top: 2em;
+      margin-bottom: 0.5em;
+    }
+
+    .prose h1 {
+      font-size: 2.25rem;
+      font-weight: 700;
+    }
+
+    .prose h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .prose h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .prose p {
+      margin-bottom: 1.25em;
+      line-height: 1.75;
+    }
+
+    .prose a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .prose a:hover {
+      color: var(--accent-2);
+    }
+
+    .prose ul,
+    .prose ol {
+      margin-bottom: 1.25em;
+      padding-left: 1.5em;
+    }
+
+    .prose li {
+      margin-bottom: 0.5em;
+    }
+
+    .prose ul li {
+      list-style-type: disc;
+    }
+
+    .prose ol li {
+      list-style-type: decimal;
+    }
+
+    .prose blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 1em;
+      margin: 1.5em 0;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .prose code {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      background: var(--surface);
+      padding: 0.2em 0.4em;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .prose pre {
+      background: var(--surface);
+      padding: 1em;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1.5em 0;
+    }
+
+    .prose pre code {
+      background: none;
+      padding: 0;
+    }
+
+    .prose img {
+      border-radius: 8px;
+      margin: 1.5em 0;
+    }
+
+    .prose hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2em 0;
+    }
+  </style>
+</head>
+
+<body class="h-full bg-[var(--bg)] text-[var(--fg)] selection:bg-[var(--accent)]/20 selection:text-[var(--fg)]">
+  <!-- Background layers -->
+  <div class="fixed inset-0 -z-10">
+    <!-- Soft radial ambience -->
+    <div class="absolute inset-0 bg-[radial-gradient(1200px_700px_at_120%_-20%,rgba(100,255,218,0.12),transparent)]">
+    </div>
+    <div class="absolute inset-0 bg-[radial-gradient(800px_500px_at_-20%_20%,rgba(7,169,255,0.12),transparent)]"></div>
+    <!-- Subtle grid -->
+    <div
+      class="absolute inset-0 opacity-[0.18] mix-blend-screen bg-[length:36px_36px] bg-[linear-gradient(var(--grid)_1px,transparent_1px),linear-gradient(90deg,var(--grid)_1px,transparent_1px)]">
+    </div>
+    <!-- Tiny noise texture -->
+    <div
+      class="absolute inset-0 opacity-[0.08] pointer-events-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22 viewBox=%220 0 40 40%22><filter id=%22n%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%220.8%22 numOctaves=%222%22 stitchTiles=%22stitch%22/></filter><rect width=%2240%22 height=%2240%22 filter=%22url(%23n)%22 opacity=%220.25%22/></svg>')]">
+    </div>
+  </div>
+
+  <!-- Top nav -->
+  <header class="relative">
+    <div
+      class="mx-auto max-w-[1200px] py-6 md:py-7 md:pb-4 px-4 flex items-center justify-between border-b border-[var(--border)]/70 backdrop-blur-sm bg-[var(--bg)]/30">
+      <a href="/" class="flex items-center gap-3">
+        <div class="leading-tight">
+          <div class="font-display font-semibold tracking-tight text-lg hover:text-[var(--accent)] transition-colors">
+            CHAD BARTELS
+          </div>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+<section class="relative overflow-hidden">
+  <div class="mx-auto max-w-[1200px] px-6 py-14 md:py-20 md:pb-2">
+    <div class="relative">
+      <!-- sweeping scanline -->
+      <div class="pointer-events-none absolute -top-10 left-0 right-0 h-40 md:h-52 overflow-visible">
+        <div
+          class="h-[2px] w-1/3 bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-80 animate-[scanX_3.6s_ease-in-out_1.2s_infinite]">
+        </div>
+      </div>
+    </div>
+</section>
+
+<!-- Post Content -->
+<main class="relative">
+  <div class="mx-auto max-w-[1200px] px-6 pb-24 md:pb-32">
+    <article>
+      <!-- Post Header -->
+      <header class="mb-12">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="font-tech text-[12px] uppercase tracking-[0.2em] text-[var(--accent)]">systems</span>
+          <span class="h-[1px] w-6 bg-[var(--border)]"></span>
+          <span class="font-tech text-[12px] uppercase tracking-[0.2em] text-[var(--muted)]">May 25, 2025</span>
+        </div>
+        <h1 class="font-display text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-6">
+          Latency Budgets for Humans: Designing Snappy AI Features
+        </h1>
+        
+        <div class="relative overflow-hidden rounded-xl mb-8">
+          <img class="w-full max-h-[450px] object-cover"
+            src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&amp;fit=crop&amp;w=1600&amp;q=80"
+            alt="Server rack and cables" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[var(--bg)]/30 via-transparent to-transparent"></div>
+        </div>
+        
+      </header>
+
+      <!-- Post Body -->
+      <div class="prose font-body text-lg">
+        <p>Users don't care about your model's capabilities if they have to wait 8 seconds for a response. Perceived performance is real performance. Here's how to budget latency for AI-powered features.</p>
+<h2>The Human Threshold</h2>
+<p>Research consistently shows:</p>
+<ul>
+<li><strong>100ms</strong>: Feels instant</li>
+<li><strong>300ms</strong>: Noticeable but acceptable</li>
+<li><strong>1000ms</strong>: User attention shifts</li>
+<li><strong>3000ms+</strong>: User abandonment increases dramatically</li>
+</ul>
+<p>For AI features, we're often starting at 2-5 seconds. That's a UX emergency.</p>
+<h2>Building a Latency Budget</h2>
+<p>Break down every component of your AI feature:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Target</th>
+<th>Actual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Network round-trip</td>
+<td>50ms</td>
+<td>60ms</td>
+</tr>
+<tr>
+<td>Auth/rate limiting</td>
+<td>20ms</td>
+<td>15ms</td>
+</tr>
+<tr>
+<td>Embedding query</td>
+<td>100ms</td>
+<td>120ms</td>
+</tr>
+<tr>
+<td>Vector search</td>
+<td>50ms</td>
+<td>45ms</td>
+</tr>
+<tr>
+<td>LLM inference</td>
+<td>500ms</td>
+<td>2100ms</td>
+</tr>
+<tr>
+<td>Response streaming</td>
+<td>N/A</td>
+<td>First token: 400ms</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>720ms</strong></td>
+<td><strong>~800ms to first token</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The budget makes the problem concrete.</p>
+<h2>Strategies That Work</h2>
+<p><strong>1. Stream Everything</strong></p>
+<p>First-token latency matters more than total latency. A response that starts in 400ms and completes in 3 seconds <em>feels</em> faster than one that appears all at once after 2 seconds.</p>
+<p><strong>2. Speculative Execution</strong></p>
+<p>Start retrieval before the user finishes typing. Pre-warm caches. Predict likely queries.</p>
+<p><strong>3. Tiered Responses</strong></p>
+<p>Return a fast, simple answer immediately. Enhance it with a slower, richer response that streams in behind.</p>
+<p><strong>4. Edge Inference</strong></p>
+<p>Small models at the edge can handle classification, intent detection, and simple completions in under 100ms.</p>
+<h2>Measure Obsessively</h2>
+<ul>
+<li>P50 latency is vanity</li>
+<li>P95 latency is sanity</li>
+<li>P99 latency is what users remember</li>
+</ul>
+<p>Build dashboards. Set alerts. Make latency a first-class metric.</p>
+<p>Your AI can be brilliant. But if it's slow, users will never find out.</p>
+
+      </div>
+
+      <!-- Back link -->
+      <div class="mt-16 pt-8 border-t border-[var(--border)]">
+        <a href="/" class="font-tech text-[12px] text-[var(--fg)]/80 hover:text-[var(--accent)] transition-colors">
+          ← Back to all posts
+        </a>
+      </div>
+    </article>
+  </div>
+</main>
+
+</body>
+
+</html>

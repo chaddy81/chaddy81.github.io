@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Field Notes — Chad Bartels</title>
+    <link>https://chadbartels.com/</link>
+    <atom:link href="https://chadbartels.com/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Field notes on AI systems, MLOps, and engineering craft. Chad Bartels — VP of Engineering by day, tinkerer by night.</description>
+    <language>en-us</language>
+    <lastBuildDate>Fri, 18 Dec 2026 02:05:00 GMT</lastBuildDate>
+    <item>
+      <title>Building a Slack Idea Agent with n8n and Claude</title>
+      <link>https://chadbartels.com/posts/n8n-slack-idea-agent/</link>
+      <guid isPermaLink="true">https://chadbartels.com/posts/n8n-slack-idea-agent/</guid>
+      <pubDate>Mon, 27 Jan 2025 00:00:00 GMT</pubDate>
+      <description>A stateful conversation loop that interviews stakeholders, narrows focus through AI-generated questions, and persists insights to Notion.</description>
+    </item>
+  </channel>
+</rss>

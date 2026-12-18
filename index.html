@@ -1,339 +1,170 @@
-<!doctype html>
-<html lang="en" class="h-full">
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Field Notes — Software Developer / AI Engineer</title>
-  <meta name="description"
-    content="Clean, modern blog by a Software Developer / AI Engineer. Field notes on AI systems, MLOps, and engineering craft." />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
-    rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #0b0f14;
-      --surface: #0f141b;
-      --grid: rgba(255, 255, 255, 0.05);
-      --fg: #e6e9ef;
-      --muted: #8b9bb4;
-      --accent: #64ffda;
-      --accent-2: #07a9ff;
-      --border: #1b2430;
-    }
-
-    .font-display {
-      font-family: "Space Grotesk", ui-sans-serif, system-ui;
-    }
-
-    .font-body {
-      font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui;
-    }
-
-    .font-tech {
-      font-family:
-        "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
-        Consolas, "Liberation Mono", "Courier New", monospace;
-    }
-
-    @keyframes scanX {
-      0% {
-        transform: translateX(-40%);
-        opacity: 0;
-      }
-
-      10% {
-        opacity: 1;
-      }
-
-      60% {
-        opacity: 1;
-      }
-
-      100% {
-        transform: translateX(130%);
-        opacity: 0;
-      }
-    }
-
-    @keyframes floatCyan {
-      0% {
-        transform: translateY(0);
-      }
-
-      50% {
-        transform: translateY(-4px);
-      }
-
-      100% {
-        transform: translateY(0);
-      }
-    }
-
-    .reveal {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Notes — Chad Bartels · Software Developer / AI Engineer</title>
+<meta name="description" content="Field notes on AI systems, MLOps, and engineering craft. Chad Bartels — VP of Engineering by day, tinkerer by night. Building agents, shipping products, deleting code.">
+<link rel="canonical" href="https://chadbartels.com/">
+<meta name="theme-color" content="#0b0f14">
+<meta property="og:title" content="Field Notes — Chad Bartels">
+<meta property="og:description" content="Field notes on AI systems, MLOps, and engineering craft.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chadbartels.com/">
+<meta property="og:image" content="https://chadbartels.com/assets/img/slack-idea-agent-hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Field Notes — Chad Bartels">
+<meta name="twitter:description" content="Field notes on AI systems, MLOps, and engineering craft.">
+<meta name="twitter:image" content="https://chadbartels.com/assets/img/slack-idea-agent-hero.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230b0f14'/%3E%3Crect x='4' y='4' width='8' height='8' fill='%2364ffda'/%3E%3C/svg%3E">
+<link rel="alternate" type="application/rss+xml" title="Field Notes — RSS" href="https://chadbartels.com/feed.xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Chad Bartels",
+  "jobTitle": "VP of Engineering",
+  "description": "Software Developer / AI Engineer. Writing about agents, MLOps, and engineering craft.",
+  "url": "https://chadbartels.com/",
+  "sameAs": ["https://github.com/chaddy81", "https://linkedin.com/in/chadbartels"]
+}
+</script>
+<script src="/assets/js/terminal.js" defer></script>
 </head>
+<body>
 
-<body class="h-full bg-[var(--bg)] text-[var(--fg)] selection:bg-[var(--accent)]/20 selection:text-[var(--fg)]">
-  <!-- Background layers -->
-  <div class="fixed inset-0 -z-10">
-    <!-- Soft radial ambience -->
-    <div class="absolute inset-0 bg-[radial-gradient(1200px_700px_at_120%_-20%,rgba(100,255,218,0.12),transparent)]">
-    </div>
-    <div class="absolute inset-0 bg-[radial-gradient(800px_500px_at_-20%_20%,rgba(7,169,255,0.12),transparent)]"></div>
-    <!-- Subtle grid -->
-    <div
-      class="absolute inset-0 opacity-[0.18] mix-blend-screen bg-[length:36px_36px] bg-[linear-gradient(var(--grid)_1px,transparent_1px),linear-gradient(90deg,var(--grid)_1px,transparent_1px)]">
-    </div>
-    <!-- Tiny noise texture -->
-    <div
-      class="absolute inset-0 opacity-[0.08] pointer-events-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22 viewBox=%220 0 40 40%22><filter id=%22n%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%220.8%22 numOctaves=%222%22 stitchTiles=%22stitch%22/></filter><rect width=%2240%22 height=%2240%22 filter=%22url(%23n)%22 opacity=%220.25%22/></svg>')]">
-    </div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/">
+      <span class="sq" aria-hidden="true"></span>
+      CHAD&nbsp;BARTELS <small>/ ENGINEERING &amp; AI</small>
+    </a>
+    <nav aria-label="Primary">
+      <ul class="nav">
+        <li><a href="#posts">Posts</a></li>
+        <li><a href="#now">Now</a></li>
+        <li><a class="ext" href="https://github.com/chaddy81" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a class="ext" href="https://linkedin.com/in/chadbartels" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a class="cta" href="#posts">Read&nbsp;Posts&nbsp;→</a></li>
+      </ul>
+    </nav>
   </div>
+</header>
 
-  <!-- Top nav -->
-  <header class="relative">
-    <div
-      class="mx-auto max-w-[1200px] py-6 md:py-7 md:pb-4 px-4 flex items-center justify-between border-b border-[var(--border)]/70 backdrop-blur-sm bg-[var(--bg)]/30">
-      <div class="flex items-center gap-3">
-        <div class="leading-tight">
-          <div class="font-display font-semibold tracking-tight text-lg">
-            CHAD BARTELS
-          </div>
-        </div>
-      </div>
+<main class="wrap">
+
+  <!-- boxed statement block: what / who / where, up front -->
+  <section class="statement" aria-label="Introduction">
+    <div class="statement-main">
+      <span class="kicker">Field Notes · Est. 2025</span>
+      <h1>Building at the<br><span class="accent">intersection</span><br>of code &amp; leadership</h1>
+      <p><strong>VP of Engineering by day, tinkerer by night.</strong> I build teams, ship products, and get unreasonably excited about LLMs, automation, and anything that lets me delete code instead of write it. I've spent my career bouncing between writing code and leading the people who write it. These days I'm deep in the AI engineering rabbit hole — building agents, wiring up workflows, and figuring out how to make LLMs actually useful in production.</p>
     </div>
-  </header>
-
-  <!-- Hero -->
-  <section class="relative overflow-hidden">
-    <div class="mx-auto max-w-[1200px] px-6 py-14 md:py-20 md:pb-2">
-      <div class="relative">
-        <!-- sweeping scanline -->
-        <div class="pointer-events-none absolute -top-10 left-0 right-0 h-40 md:h-52 overflow-visible">
-          <div
-            class="h-[2px] w-1/3 bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-80 animate-[scanX_3.6s_ease-in-out_1.2s_infinite]">
-          </div>
-        </div>
+    <dl class="statement-side">
+      <div class="fact">
+        <dt>Role</dt>
+        <dd>VP of Engineering · AI tinkerer</dd>
       </div>
+      <div class="fact">
+        <dt>Focus</dt>
+        <dd>Agents · MLOps · Automation</dd>
+      </div>
+      <div class="fact">
+        <dt>Status</dt>
+        <dd><span class="dot" aria-hidden="true"></span>Always building</dd>
+      </div>
+    </dl>
   </section>
 
-  <!-- Posts Grid -->
-  <main class="relative">
-    <div class="mx-auto max-w-[1200px] px-6 pb-24 md:pb-32">
-      <div id="posts" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7 md:gap-8">
-        <!-- Post 1 -->
-        <article
-          class="post-card group border border-[var(--border)] rounded-xl overflow-hidden bg-[var(--surface)]/50 hover:bg-[var(--surface)]/70 transition-all duration-300 hover:shadow-[0_0_60px_rgba(100,255,218,0.06)] cursor-pointer reveal"
-          data-reveal data-category="ai" style="transition-delay: 60ms">
-          <a href="#" class="block">
-            <div class="relative overflow-hidden">
-              <img class="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1600&q=80"
-                alt="Neon network mesh" />
-              <div class="absolute inset-0 bg-gradient-to-t from-[var(--bg)]/50 via-transparent to-transparent"></div>
-            </div>
-            <div class="p-5">
-              <div class="flex items-center gap-3">
-                <span class="h-[1px] w-6 bg-[var(--border)]"></span>
-              </div>
-              <h3 class="mt-2 font-display text-xl leading-snug group-hover:text-[var(--accent)] transition-colors">
-                Retrieval That Doesn’t Lie: Structuring Context for
-                Trustworthy LLMs
-              </h3>
-              <span class="font-tech text-[11px] uppercase tracking-[0.2em] text-[var(--muted)] mb-1">Jun 2, 2025</span>
-              <p class="mt-2 font-body text-[15px] text-[var(--muted)]">
-                A pragmatic framework to design RAG pipelines that fail
-                loudly, not silently.
-              </p>
-              <div class="mt-4 flex items-center justify-between">
-                <span
-                  class="font-tech text-[12px] text-[var(--fg)]/80 group-hover:text-[var(--accent)] transition-colors">Read
-                  →</span>
-              </div>
-            </div>
-          </a>
-        </article>
+  <!-- signature: interactive terminal for browsing posts -->
+  <section class="terminal" aria-label="Field notes terminal">
+    <div class="term-head" aria-hidden="true">
+      <span class="box fill"></span><span class="box"></span><span class="box info"></span>
+      <span class="term-title">~/field-notes — zsh</span>
+    </div>
+    <div class="term-body">
+      <div class="term-out" id="term-out" role="log" aria-live="polite">
+<span class="prompt">$</span> <span class="cmd">./field-notes --help</span><span class="res">Welcome. This blog is a terminal. Try:
+  ls        list all posts
+  cat &lt;id&gt;  open a post (e.g. cat 01)
+  whoami    who writes this
+  help      show this again</span></div>
+      <form class="term-line" id="term-form">
+        <label class="dollar" for="term-input">~&nbsp;$</label>
+        <input id="term-input" type="text" autocomplete="off" spellcheck="false"
+               placeholder="type a command…" aria-label="Terminal command input">
+      </form>
+      <p class="term-hint">Quick commands:
+        <button type="button" data-cmd="ls">ls</button>
+        <button type="button" data-cmd="cat 01">cat 01</button>
+        <button type="button" data-cmd="whoami">whoami</button>
+      </p>
+    </div>
+  </section>
 
-        <!-- Post 2 -->
-        <article
-          class="post-card group border border-[var(--border)] rounded-xl overflow-hidden bg-[var(--surface)]/50 hover:bg-[var(--surface)]/70 transition-all duration-300 hover:shadow-[0_0_60px_rgba(100,255,218,0.06)] cursor-pointer reveal"
-          data-reveal data-category="systems" style="transition-delay: 110ms">
-          <a href="#" class="block">
-            <div class="relative overflow-hidden">
-              <img class="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=80"
-                alt="Server rack and cables" />
-              <div class="absolute inset-0 bg-gradient-to-t from-[var(--bg)]/50 via-transparent to-transparent"></div>
-            </div>
-            <div class="p-5">
-              <div class="flex items-center gap-3">
-                <span class="h-[1px] w-6 bg-[var(--border)]"></span>
-              </div>
-              <h3 class="mt-2 font-display text-xl leading-snug group-hover:text-[var(--accent)] transition-colors">
-                Latency Budgets for Humans: Designing Snappy AI Features
-              </h3>
-              <span class="font-tech text-[11px] uppercase tracking-[0.2em] text-[var(--muted)] mb-1">May 26,
-                2025</span>
-              <p class="mt-2 font-body text-[15px] text-[var(--muted)]">
-                Budget every millisecond and ship AI UX that feels instant.
-              </p>
-              <div class="mt-4 flex items-center justify-between">
-                <span
-                  class="font-tech text-[12px] text-[var(--fg)]/80 group-hover:text-[var(--accent)] transition-colors">Read
-                  →</span>
-              </div>
-            </div>
-          </a>
+  <!-- post index: the primary goal, one glance -->
+  <section id="posts" aria-labelledby="posts-h">
+    <div class="sec-head">
+      <h2 id="posts-h">Latest Posts</h2>
+      <span class="count">01 ARTICLE</span>
+      <span class="line" aria-hidden="true"></span>
+    </div>
+    <ol class="index">
+      <li>
+        <article class="post-row">
+          <span class="no" aria-hidden="true">01</span>
+          <span class="tag">AI</span>
+          <time class="date" datetime="2025-01-27">Jan 27, 2025</time>
+          <div>
+            <h3 class="t"><a href="/posts/n8n-slack-idea-agent/">Building a Slack Idea Agent with n8n and Claude</a></h3>
+            <p class="desc">A stateful conversation loop that interviews stakeholders, narrows focus through AI-generated questions, and persists insights to Notion.</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
         </article>
+      </li>
+      <li class="index-empty">
+        <strong>[ next entry in progress ]</strong> — more field notes on agents, MLOps, and engineering craft are being written. Follow along on <a href="https://github.com/chaddy81" target="_blank" rel="noopener">GitHub</a>.
+      </li>
+    </ol>
+  </section>
 
-        <!-- Post 3 -->
-        <article
-          class="post-card group border border-[var(--border)] rounded-xl overflow-hidden bg-[var(--surface)]/50 hover:bg-[var(--surface)]/70 transition-all duration-300 hover:shadow-[0_0_60px_rgba(100,255,218,0.06)] cursor-pointer reveal"
-          data-reveal data-category="mlops" style="transition-delay: 160ms">
-          <a href="#" class="block">
-            <div class="relative overflow-hidden">
-              <img class="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                src="https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=1600&q=80"
-                alt="Precision instrument panel" />
-              <div class="absolute inset-0 bg-gradient-to-t from-[var(--bg)]/50 via-transparent to-transparent"></div>
-            </div>
-            <div class="p-5">
-              <div class="flex items-center gap-3">
-                <span class="h-[1px] w-6 bg-[var(--border)]"></span>
-              </div>
-              <h3 class="mt-2 font-display text-xl leading-snug group-hover:text-[var(--accent)] transition-colors">
-                Versioning Embeddings Like You Mean It
-              </h3>
-              <span class="font-tech text-[11px] uppercase tracking-[0.2em] text-[var(--muted)] mb-1">May 11,
-                2025</span>
-              <p class="mt-2 font-body text-[15px] text-[var(--muted)]">
-                Bring discipline to vector stores with schema evolution and
-                lineage.
-              </p>
-              <div class="mt-4 flex items-center justify-between">
-                <span
-                  class="font-tech text-[12px] text-[var(--fg)]/80 group-hover:text-[var(--accent)] transition-colors">Read
-                  →</span>
-              </div>
-            </div>
-          </a>
-        </article>
-
-        <!-- Post 4 -->
-        <article
-          class="post-card group border border-[var(--border)] rounded-xl overflow-hidden bg-[var(--surface)]/50 hover:bg-[var(--surface)]/70 transition-all duration-300 hover:shadow-[0_0_60px_rgba(100,255,218,0.06)] cursor-pointer reveal"
-          data-reveal data-category="frontend" style="transition-delay: 210ms">
-          <a href="#" class="block">
-            <div class="relative overflow-hidden">
-              <img class="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1600&q=80"
-                alt="Developer at workstation" />
-              <div class="absolute inset-0 bg-gradient-to-t from-[var(--bg)]/50 via-transparent to-transparent"></div>
-            </div>
-            <div class="p-5">
-              <div class="flex items-center gap-3">
-                <span class="h-[1px] w-6 bg-[var(--border)]"></span>
-              </div>
-              <h3 class="mt-2 font-display text-xl leading-snug group-hover:text-[var(--accent)] transition-colors">
-                Designing Promptable Interfaces
-              </h3>
-              <span class="font-tech text-[11px] uppercase tracking-[0.2em] text-[var(--muted)] mb-1">Apr 28,
-                2025</span>
-              <p class="mt-2 font-body text-[15px] text-[var(--muted)]">
-                UI patterns that make model capabilities legible to humans.
-              </p>
-              <div class="mt-4 flex items-center justify-between">
-                <span
-                  class="font-tech text-[12px] text-[var(--fg)]/80 group-hover:text-[var(--accent)] transition-colors">Read
-                  →</span>
-              </div>
-            </div>
-          </a>
-        </article>
-
-        <!-- Post 5 -->
-        <article
-          class="post-card group border border-[var(--border)] rounded-xl overflow-hidden bg-[var(--surface)]/50 hover:bg-[var(--surface)]/70 transition-all duration-300 hover:shadow-[0_0_60px_rgba(100,255,218,0.06)] cursor-pointer reveal"
-          data-reveal data-category="ai" style="transition-delay: 260ms">
-          <a href="#" class="block">
-            <div class="relative overflow-hidden">
-              <img class="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                src="https://images.unsplash.com/photo-1555255707-c07966088b7b?auto=format&fit=crop&w=1600&q=80"
-                alt="Robotics arm" />
-              <div class="absolute inset-0 bg-gradient-to-t from-[var(--bg)]/50 via-transparent to-transparent"></div>
-            </div>
-            <div class="p-5">
-              <div class="flex items-center gap-3">
-                <span class="h-[1px] w-6 bg-[var(--border)]"></span>
-              </div>
-              <h3 class="mt-2 font-display text-xl leading-snug group-hover:text-[var(--accent)] transition-colors">
-                Policy Gradients at the Product Edge
-              </h3>
-              <span class="font-tech text-[11px] uppercase tracking-[0.2em] text-[var(--muted)] mb-1">Apr 15,
-                2025</span>
-              <p class="mt-2 font-body text-[15px] text-[var(--muted)]">
-                Reinforcement learning signals wired into real user journeys.
-              </p>
-              <div class="mt-4 flex items-center justify-between">
-                <span
-                  class="font-tech text-[12px] text-[var(--fg)]/80 group-hover:text-[var(--accent)] transition-colors">Read
-                  →</span>
-              </div>
-            </div>
-          </a>
-        </article>
-
-        <!-- Post 6 -->
-        <article
-          class="post-card group border border-[var(--border)] rounded-xl overflow-hidden bg-[var(--surface)]/50 hover:bg-[var(--surface)]/70 transition-all duration-300 hover:shadow-[0_0_60px_rgba(100,255,218,0.06)] cursor-pointer reveal"
-          data-reveal data-category="systems" style="transition-delay: 310ms">
-          <a href="#" class="block">
-            <div class="relative overflow-hidden">
-              <img class="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                src="https://images.unsplash.com/photo-1517433456452-f9633a875f6f?auto=format&fit=crop&w=1600&q=80"
-                alt="Code on screen" />
-              <div class="absolute inset-0 bg-gradient-to-t from-[var(--bg)]/50 via-transparent to-transparent"></div>
-            </div>
-            <div class="p-5">
-              <div class="flex items-center gap-3">
-                <span class="h-[1px] w-6 bg-[var(--border)]"></span>
-              </div>
-              <h3 class="mt-2 font-display text-xl leading-snug group-hover:text-[var(--accent)] transition-colors">
-                Deterministic APIs for Probabilistic Models
-              </h3>
-              <span class="font-tech text-[11px] uppercase tracking-[0.2em] text-[var(--muted)] mb-1">Mar 30,
-                2025</span>
-              <p class="mt-2 font-body text-[15px] text-[var(--muted)]">
-                Contracts, timeouts, and idempotency when outputs aren't.
-              </p>
-              <div class="mt-4 flex items-center justify-between">
-                <span
-                  class="font-tech text-[12px] text-[var(--fg)]/80 group-hover:text-[var(--accent)] transition-colors">Read
-                  →</span>
-              </div>
-            </div>
-          </a>
-        </article>
+  <!-- now strip: context on the author, quick links -->
+  <section id="now" aria-labelledby="now-h">
+    <div class="sec-head">
+      <h2 id="now-h">Currently</h2>
+      <span class="line" aria-hidden="true"></span>
+    </div>
+    <div class="now">
+      <div>
+        <h3>Building</h3>
+        <p>Agents that ask better questions. <span>Three n8n workflows, one PostgreSQL brain, zero shrugs.</span></p>
       </div>
-
-      <!-- Pagination -->
-      <div class="mt-14 flex items-center justify-between border-t border-[var(--border)] pt-6">
-        <button
-          class="px-3 py-2 rounded-md border border-[var(--border)]/80 text-[var(--fg)]/80 font-tech text-[12px] uppercase tracking-[0.2em] hover:border-[var(--accent)]/40 hover:text-[var(--fg)] transition-all">
-          ← Newer
-        </button>
-        <button
-          class="px-3 py-2 rounded-md border border-[var(--border)]/80 text-[var(--fg)]/80 font-tech text-[12px] uppercase tracking-[0.2em] hover:border-[var(--accent)]/40 hover:text-[var(--fg)] transition-all">
-          Older →
-        </button>
+      <div>
+        <h3>Learning</h3>
+        <p>What survives in production when the demo ends. <span>Evals, state, and the unglamorous plumbing.</span></p>
+      </div>
+      <div>
+        <h3>Believing</h3>
+        <p>The best code is the code you delete. <span>Automation should end in less maintenance, not more.</span></p>
       </div>
     </div>
-  </main>
-</body>
+  </section>
 
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <span class="status"><span class="dot" aria-hidden="true"></span>Always building</span>
+    <span>© 2026 Chad Bartels. Built with care. No frameworks were harmed.</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/chaddy81" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://linkedin.com/in/chadbartels" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="/feed.xml">RSS</a>
+      <a href="#posts">Posts</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
 </html>
