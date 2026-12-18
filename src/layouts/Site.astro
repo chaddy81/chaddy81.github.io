@@ -1,0 +1,75 @@
+---
+import '@fontsource/barlow-condensed/latin-700.css';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props { post?: CollectionEntry<'posts'>['data']; missing?: boolean }
+const { post, missing } = Astro.props;
+const title = missing ? 'Page not found — Chad Bartels' : post ? post.title + ' — Chad Bartels' : 'Field Notes — Chad Bartels · Software Developer / AI Engineer';
+const description = post?.description ?? 'Field notes on AI systems, MLOps, and engineering craft. Chad Bartels — VP of Engineering by day, tinkerer by night.';
+const url = new URL(Astro.url.pathname, Astro.site);
+const image = post?.cover && new URL(post.cover.src, Astro.site);
+const author = {
+  '@type': 'Person', name: 'Chad Bartels', jobTitle: 'VP of Engineering',
+  url: Astro.site, sameAs: ['https://github.com/chaddy81', 'https://linkedin.com/in/chadbartels']
+};
+const schema = post ? {
+  '@type': 'BlogPosting', headline: post.title, description, url, image,
+  author, publisher: author, datePublished: post.date, keywords: post.tags
+} : author;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#0b0f14" />
+  {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content={post ? 'article' : 'website'} />
+  <meta property="og:url" content={url} />
+  {image && <meta property="og:image" content={image} />}
+  <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2364ffda' d='M2 2h12v12H2z'/%3E%3C/svg%3E" />
+  <link rel="alternate" type="application/rss+xml" title="Field Notes — RSS" href="/feed.xml" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  {!missing && <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org', ...schema}).replaceAll('<', '\\u003c')} />}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/">
+      <span class="sq" aria-hidden="true"></span>
+      CHAD&nbsp;BARTELS <small>/ ENGINEERING &amp; AI</small>
+    </a>
+    <nav aria-label="Primary">
+      <ul class="nav">
+        <li><a href="/#posts">Posts</a></li>
+        <li><a href="/#now">Now</a></li>
+        <li><a class="ext" href="https://github.com/chaddy81" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a class="ext" href="https://linkedin.com/in/chadbartels" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a class="cta" href="/#posts">Read&nbsp;Posts&nbsp;→</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<slot />
+<footer>
+  <div class="foot-inner">
+    <span class="status"><span class="dot" aria-hidden="true"></span>Always building</span>
+    <span>© {new Date().getFullYear()} Chad Bartels. Built with care.</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/chaddy81" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://linkedin.com/in/chadbartels" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="/feed.xml">RSS</a>
+      <a href="/#posts">Posts</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

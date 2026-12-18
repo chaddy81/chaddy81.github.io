@@ -1,0 +1,89 @@
+---
+import Site from '../layouts/Site.astro';
+import Terminal from '../components/Terminal.astro';
+import Terrain from '../components/Terrain.astro';
+import { dateLabel, getPosts } from '../posts';
+const posts = await getPosts();
+---
+<Site>
+<main id="main" class="wrap">
+
+  <!-- boxed statement block: what / who / where, up front -->
+  <section class="statement" aria-label="Introduction">
+    <div class="statement-main">
+      <span class="kicker">Field Notes · Est. 2025</span>
+      <h1>Building at the<br><span class="accent">intersection</span><br>of code &amp; leadership</h1>
+      <p><strong>VP of Engineering by day, tinkerer by night.</strong> I build teams, ship products, and get unreasonably excited about LLMs, automation, and anything that lets me delete code instead of write it.</p>
+      <p>I've spent my career bouncing between writing code and leading the people who write it. These days I'm deep in the AI engineering rabbit hole — building agents, wiring up workflows, and figuring out how to make LLMs actually useful in production.</p>
+    </div>
+    <div class="statement-side">
+      <Terrain />
+      <dl>
+      <div class="fact">
+        <dt>Role</dt>
+        <dd>VP of Engineering · AI tinkerer</dd>
+      </div>
+      <div class="fact">
+        <dt>Focus</dt>
+        <dd>Agents · MLOps · Automation</dd>
+      </div>
+      <div class="fact">
+        <dt>Status</dt>
+        <dd><span class="dot" aria-hidden="true"></span>Always building</dd>
+      </div>
+      </dl>
+    </div>
+  </section>
+
+  <Terminal />
+
+  <!-- post index: the primary goal, one glance -->
+  <section id="posts" aria-labelledby="posts-h">
+    <div class="sec-head">
+      <h2 id="posts-h">Latest Posts</h2>
+      <span class="count">{String(posts.length).padStart(2, '0')} {posts.length === 1 ? 'ARTICLE' : 'ARTICLES'}</span>
+      <span class="line" aria-hidden="true"></span>
+    </div>
+    <ol class="index">
+      {posts.map(({ id, data }, i) => (
+        <li>
+          <article class="post-row">
+            <span class="no">{String(i + 1).padStart(2, '0')}</span>
+            <span class="tag">{data.tags[0]}</span>
+            <time class="date" datetime={data.date.toISOString()}>{dateLabel(data.date)}</time>
+            <div>
+              <h3 class="t"><a href={`/posts/${id}/`}>{data.title}</a></h3>
+              <p class="desc">{data.description}</p>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </article>
+        </li>
+      ))}
+    </ol>
+    <p class="index-follow">Follow new field notes via <a href="/feed.xml">RSS</a> or find me on <a href="https://github.com/chaddy81">GitHub ↗</a>.</p>
+  </section>
+
+  <!-- now strip: context on the author, quick links -->
+  <section id="now" aria-labelledby="now-h">
+    <div class="sec-head">
+      <h2 id="now-h">Currently</h2>
+      <span class="line" aria-hidden="true"></span>
+    </div>
+    <div class="now">
+      <div>
+        <h3>Building</h3>
+        <p>Agents that ask better questions. <span>Three n8n workflows, one PostgreSQL brain, zero shrugs.</span></p>
+      </div>
+      <div>
+        <h3>Learning</h3>
+        <p>What survives in production when the demo ends. <span>Evals, state, and the unglamorous plumbing.</span></p>
+      </div>
+      <div>
+        <h3>Believing</h3>
+        <p>The best code is the code you delete. <span>Automation should end in less maintenance, not more.</span></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+</Site>

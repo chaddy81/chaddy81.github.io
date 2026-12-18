@@ -1,0 +1,28 @@
+---
+import Site from '../layouts/Site.astro';
+---
+<Site missing>
+<main id="main" class="wrap">
+  <section class="statement" aria-label="404 — page not found">
+    <div class="statement-main">
+      <span class="kicker">Error · 404</span>
+      <h1>This page<br>doesn't <span class="accent">exist</span></h1>
+      <p>The terminal has no record of that path. It may have been moved, renamed, or never existed. Everything worth reading is one command away — head back to the field notes.</p>
+    </div>
+    <dl class="statement-side">
+      <div class="fact">
+        <dt>Try</dt>
+        <dd><a href="/#posts">ls → all posts</a></dd>
+      </div>
+      <div class="fact">
+        <dt>Or</dt>
+        <dd><a href="/">cd ~ → home</a></dd>
+      </div>
+      <div class="fact">
+        <dt>Status</dt>
+        <dd><span class="dot" aria-hidden="true"></span>Always building</dd>
+      </div>
+    </dl>
+  </section>
+</main>
+</Site>

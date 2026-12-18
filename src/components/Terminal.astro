@@ -1,0 +1,82 @@
+<section class="terminal" aria-label="Field notes terminal" hidden>
+  <div class="term-head" aria-hidden="true">
+    <span class="box fill"></span><span class="box"></span><span class="box info"></span>
+    <span class="term-title">~/field-notes — zsh</span>
+  </div>
+  <div class="term-body">
+    <div class="term-out" id="term-out" role="log" aria-label="Command results" tabindex="0"></div>
+    <form class="term-line" id="term-form">
+      <label class="dollar" for="term-input">~ $</label>
+      <input id="term-input" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="Type a command…" aria-label="Terminal command" />
+      <button type="submit" aria-label="Run command">↵</button>
+    </form>
+    <div class="term-hint">
+      {['ls', 'cat 01', 'whoami', 'help', 'clear'].map(cmd => <button data-cmd={cmd}>{cmd}</button>)}
+    </div>
+  </div>
+</section>
+<script>
+  const out = document.querySelector<HTMLElement>('#term-out')!;
+  const input = document.querySelector<HTMLInputElement>('#term-input')!;
+  const posts = [...document.querySelectorAll('.post-row')];
+  const help = 'ls        list all posts\ncat <id>  preview a post\nwhoami    about the author\nclear     clear the terminal';
+  const history: string[] = [];
+  let cursor = 0;
+
+  function run(command: string) {
+    if (!command) return;
+    const [name, id] = command.toLowerCase().split(/\s+/);
+    if (name === 'clear') {
+      out.replaceChildren();
+      return;
+    }
+    const prompt = document.createElement('span');
+    prompt.className = 'prompt';
+    prompt.textContent = '$ ';
+    const result = document.createElement('div');
+    result.className = 'res';
+    if (name === 'help' || name === '--help') {
+      result.textContent = help;
+    } else if (name === 'whoami') {
+      result.textContent = "Chad Bartels — VP of Engineering, AI tinkerer, and chronic automator. Writing about the things I'm building and learning.";
+    } else if (name === 'ls') {
+      posts.forEach(row => {
+        result.append(row.querySelector('.no')!.textContent + '  ', row.querySelector('a')!.cloneNode(true), '\n');
+      });
+    } else if (name === 'cat') {
+      const row = /^\d+$/.test(id) && posts[Number(id)-1];
+      if (row) {
+        const link = row.querySelector('a')!.cloneNode(true) as HTMLAnchorElement;
+        result.append(link.textContent + '\n' + row.querySelector('.desc')!.textContent + '\n', link);
+        link.textContent = 'Read full article →';
+      } else result.textContent = 'No such post. Try ls.';
+    } else result.textContent = 'Command not found. Type help.';
+    out.append(prompt, command, result);
+    out.scrollTop = out.scrollHeight;
+  }
+
+  function submit(command: string) {
+    if (!command) return;
+    history.push(command);
+    cursor = history.length;
+    run(command);
+    input.value = '';
+  }
+  document.querySelector('#term-form')!.addEventListener('submit', event => {
+    event.preventDefault();
+    submit(input.value.trim());
+    input.focus();
+  });
+  input.addEventListener('keydown', event => {
+    if (!['ArrowUp','ArrowDown'].includes(event.key)) return;
+    event.preventDefault();
+    cursor = Math.max(0, Math.min(history.length, cursor + (event.key === 'ArrowUp' ? -1 : 1)));
+    input.value = history[cursor] ?? '';
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-cmd]').forEach(button => {
+    button.onclick = () => submit(button.dataset.cmd!);
+  });
+  document.querySelector<HTMLElement>('.terminal')!.hidden = false;
+  run('help');
+</script>

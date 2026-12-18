@@ -1,0 +1,16 @@
+{
+  "name": "chaddy81.github.io",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "astro build",
+    "dev": "astro dev",
+    "preview": "astro preview"
+  },
+  "type": "module",
+  "dependencies": {
+    "@astrojs/mdx": "^5.0.6",
+    "@astrojs/rss": "^4.0.20",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "astro": "^6.4.8"
+  }
+}

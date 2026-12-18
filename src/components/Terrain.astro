@@ -1,0 +1,42 @@
+---
+// Draw the mesh back to front so nearer ridges hide the grid behind them.
+function point(x: number, z: number) {
+  const hill = (a: number, b: number, width: number) =>
+    Math.exp(-((x-a)**2 + (z-b)**2) / width);
+  const height = 138 * hill(3, 14, 52) + 71 * hill(-8, 21, 36)
+    + 46 * hill(11, 24, 26) + 7 * Math.sin(x/2 + z/3) * Math.cos(z/4);
+  return [Math.round(220 + x * (8 + z * .22) - z + 18), Math.round(127 + z * 4 - height)].join(',');
+}
+const rows = Array.from({length: 34}, (_, z) => {
+  const vertices = Array.from({length: 55}, (_, i) => point(i-27, z));
+  const spokes = vertices.map((p, i) => 'M'+p+'L'+point(i-27,z+1)).join('');
+  return { ridge: 'M'+vertices.join(' '), spokes };
+});
+---
+<div class="terrain" aria-hidden="true">
+  <svg viewBox="0 0 440 260" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+        <circle cx="7" cy="7" r=".85" fill="#3d4a5c" />
+      </pattern>
+      <linearGradient id="mesh">
+        <stop stop-color="#07a9ff" /><stop offset=".56" stop-color="#64ffda" /><stop offset="1" stop-color="#07a9ff" />
+      </linearGradient>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#dots)" />
+    <g stroke-width=".85" stroke="url(#mesh)" fill="var(--panel)">
+      {rows.map(({ridge, spokes}, i) => (
+        <g stroke-opacity={Math.min(.95, (34-i)/13)}>
+          <path d={ridge+' V300 H-300 Z'} />
+          <path d={spokes} fill="none" />
+        </g>
+      ))}
+    </g>
+    <path d="M18 22h10m-5 -5v10M412 22h10m-5 -5v10" stroke="var(--muted)" />
+  </svg>
+</div>
+<style>
+  .terrain { position: relative; flex: 1; min-height: 220px; background: var(--panel); border-bottom: 1px solid var(--line-hard); }
+  svg { position: absolute; width: 100%; height: 100%; }
+  @media(max-width:833px) { .terrain { aspect-ratio: 2; min-height: 0; flex: none; } }
+</style>

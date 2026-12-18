@@ -1,0 +1,39 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Site from '../../layouts/Site.astro';
+import { dateLabel, getPosts } from '../../posts';
+
+export async function getStaticPaths() {
+  return (await getPosts()).map(post => ({ params: { slug: post.id }, props: { post } }));
+}
+interface Props { post: CollectionEntry<'posts'> }
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, date, tags, cover } = post.data;
+---
+<Site post={post.data}>
+  <main id="main" class="wrap-article">
+    <article>
+      <header class="post-head">
+        <a class="back-link" href="/#posts">← Back to all posts</a>
+        <div class="post-meta">
+          <span class="tag">{tags[0]}</span>
+          <time datetime={date.toISOString()}>{dateLabel(date)}</time>
+        </div>
+        <h1 class="post-title">{title}</h1>
+        <p class="post-lead">{description}</p>
+      </header>
+      {cover && <figure class="post-hero">
+        <img src={cover.src} alt={cover.alt} width="1600" height="900" decoding="async" />
+      </figure>}
+      <div class="prose"><Content /></div>
+      <footer class="post-author">
+        <div>
+          <p class="label">Written by</p>
+          <p class="name">Chad Bartels</p>
+        </div>
+        <a class="follow" href="https://github.com/chaddy81" target="_blank" rel="noopener">Follow on GitHub →</a>
+      </footer>
+    </article>
+  </main>
+</Site>
